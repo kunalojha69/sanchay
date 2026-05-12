@@ -1,0 +1,43 @@
+{
+  "name": "teldrive-bun",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "docker compose up -d && bun --watch src/index.ts",
+    "start": "bun src/index.ts",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "lint": "eslint \"src/**/*.ts\" --fix",
+    "db:generate": "drizzle-kit generate",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/bun": "latest",
+    "@types/ioredis": "^5.0.0",
+    "drizzle-kit": "^0.31.10",
+    "eslint": "^10.2.1",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.5",
+    "prettier": "^3.8.3",
+    "typescript-eslint": "^8.59.0"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@types/uuid": "^11.0.0",
+    "bullmq": "^5.76.2",
+    "drizzle-orm": "^0.45.2",
+    "ioredis": "^5.10.1",
+    "postgres": "^3.4.9",
+    "telegram": "^2.26.22",
+    "uuid": "^14.0.0",
+    "@elysiajs/cors": "^1.4.2",
+    "@elysiajs/jwt": "^1.4.2",
+    "@elysiajs/swagger": "^1.3.1",
+    "elysia": "^1.4.28",
+    "tweetnacl": "^1.0.3"
+  }
+}
