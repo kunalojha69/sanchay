@@ -35,7 +35,13 @@ export const uploadService = {
           sessionStore, // The KV Store logic will drop in here to cache this
           Number(process.env.TG_API_ID),
           process.env.TG_API_HASH!,
-          { connectionRetries: 3 },
+          {
+            connectionRetries: 3,
+            timeout: 60000,
+            useWSS: false,
+            maxConcurrentDownloads: 1,
+            autoReconnect: true,
+          },
         );
         await tgClient.connect();
         await tgClient.start({ botAuthToken: selectedToken });
@@ -52,7 +58,13 @@ export const uploadService = {
         sessionStore,
         Number(process.env.TG_API_ID),
         process.env.TG_API_HASH!,
-        { connectionRetries: 3 },
+        {
+          connectionRetries: 3,
+          timeout: 60000,
+          useWSS: false,
+          maxConcurrentDownloads: 1,
+          autoReconnect: true,
+        },
       );
       await tgClient.connect();
       return tgClient;

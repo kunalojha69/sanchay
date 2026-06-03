@@ -46,7 +46,7 @@ export class TelegramMultiReader {
       throw this.fatalError;
     }
 
-    if (this.limit <= 0 || this.isClosed) {
+    if (this.limit <= 0) {
       return { done: true };
     }
 

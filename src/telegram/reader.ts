@@ -107,7 +107,11 @@ export class Reader {
       await this.moveToNextPart();
       // Retry once after reading next part
       if (this.reader) {
-        return await this.reader.read(size);
+        const res = await this.reader.read(size);
+        if (res.value) {
+          this.remaining -= res.value.length;
+        }
+        return res;
       } else {
         return { done: true };
       }

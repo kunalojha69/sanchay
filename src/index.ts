@@ -7,7 +7,7 @@ import { uploadRoutes } from './modules/uploads/routes';
 import { userRoutes } from './modules/users/routes';
 
 if (!process.env.TG_API_ID || !process.env.TG_API_HASH) {
-  console.error('❌ CRITICAL ERROR: TG_API_ID or TG_API_HASH is missing from the .env file.');
+  console.error('CRITICAL ERROR: TG_API_ID or TG_API_HASH is missing from the .env file.');
   process.exit(1); // Kill the server immediately
 }
 

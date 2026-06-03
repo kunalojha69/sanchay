@@ -68,7 +68,7 @@ export const fileService = {
       uploadId?: string; // Links to chunked uploads
       encrypted?: boolean;
       channelId?: number;
-      parts?: { id: number; salt?: string }[];
+      parts?: { id: number; salt?: string; size: number }[];
     },
   ) {
     let resolvedChannelId = payload.channelId;
@@ -105,6 +105,7 @@ export const fileService = {
       finalParts = uploadChunks.map((chunk) => ({
         id: chunk.partId,
         salt: chunk.salt || undefined,
+        size: chunk.size,
       }));
     }
 
@@ -232,12 +233,6 @@ export const fileService = {
 
     const chunkSize = end - start + 1;
 
-    console.log({
-      start,
-      end,
-      parts: fileRef.parts,
-    });
-
     const reader = new Reader(
       tgClient,
       fileRef,
@@ -249,28 +244,45 @@ export const fileService = {
       parseInt(process.env.TG_DOWNLOAD_THREADS || '4', 10),
     );
 
+    let isCancelled = false;
     const stream = new ReadableStream({
       async start(controller) {
         try {
           await reader.initializeReader();
-          while (true) {
+          while (!isCancelled) {
             const { value, done } = await reader.read();
-            if (value) {
-              controller.enqueue(value);
+            if (value && !isCancelled) {
+              try {
+                controller.enqueue(value);
+              } catch (e: any) {
+                if (e.code === 'ERR_INVALID_STATE') {
+                  isCancelled = true;
+                  break;
+                }
+                throw e;
+              }
             }
             if (done) {
               break;
             }
           }
+
+          if (!isCancelled) {
+            try {
+              controller.close();
+            } catch (e) {}
+          }
         } catch (error) {
-          console.error('Streaming error: ', error);
-          controller.error(error);
+          if (!isCancelled) {
+            console.error('Streaming error: ', error);
+            controller.error(error);
+          }
         } finally {
           await reader.close();
-          controller.close();
         }
       },
       cancel() {
+        isCancelled = true;
         reader.close();
       },
     });
@@ -315,7 +327,7 @@ export const fileService = {
   },
 
   async deleteFile(userId: number, fileId: string) {
-    // 🚀 The Recursive CTE: Marks the file/folder AND all nested children as 'deleted'
+    // The Recursive CTE: Marks the file/folder AND all nested children as 'deleted'
     // in exactly one database roundtrip!
     await db.execute(sql`
       WITH RECURSIVE folder_tree AS (

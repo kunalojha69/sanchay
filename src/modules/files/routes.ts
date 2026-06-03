@@ -94,6 +94,7 @@ export const fileRoutes = new Elysia({ prefix: '/api/files' })
             t.Object({
               id: t.Number(),
               salt: t.Optional(t.String()),
+              size: t.Number(),
             }),
           ),
         ),
