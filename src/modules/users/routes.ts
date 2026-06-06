@@ -39,4 +39,12 @@ export const userRoutes = new Elysia({ prefix: '/api/users' })
         channelName: t.String(),
       }),
     },
-  );
+  )
+  .get('/me', async ({ user }) => {
+    try {
+      return await userService.me(user!.userId);
+    } catch (error) {
+      console.error(`Error in getting user data ${error}`);
+      return { status: 500, message: `Error in getting data ${error}` };
+    }
+  });

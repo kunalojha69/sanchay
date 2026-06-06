@@ -142,4 +142,47 @@ export const userService = {
       await userClient.disconnect();
     }
   },
+
+  async me(userId: number) {
+    // 1. Fetch User's Postgres Store
+    const sessionStore = new PostgresSession(userId);
+    await sessionStore.loadData();
+    const client = new TelegramClient(
+      sessionStore,
+      Number(process.env.TG_API_ID),
+      process.env.TG_API_HASH!,
+      { connectionRetries: 1 },
+    );
+    await client.connect();
+
+    try {
+      // 2. Fetch the user's data
+      const user = (await client.getMe()) as Api.User;
+
+      // 3. Download the profile photo buffer
+      const photoBuffer = await client.downloadProfilePhoto(user.id);
+
+      // 4. Convert to base64 for easy consumption on the frontend (if it exists)
+      let profilePicBase64 = null;
+      if (photoBuffer && photoBuffer.length > 0) {
+        profilePicBase64 = `data:image/jpeg;base64,${photoBuffer.toString('base64')}`;
+      }
+
+      // Return structured user data
+      return {
+        id: Number(user.id),
+        firstName: user.firstName,
+        lastName: user.lastName,
+        username: user.username,
+        phone: user.phone,
+        premium: user.premium,
+        profilePic: profilePicBase64,
+      };
+    } catch (error: any) {
+      console.error('Failed to get user profile', error.message);
+      throw error;
+    } finally {
+      await client.disconnect();
+    }
+  },
 };

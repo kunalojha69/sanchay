@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, sql, SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, sql, SQL, ne } from 'drizzle-orm';
 import { files, uploads, channels } from '../../db/schema';
 import { db } from '../../db';
 import { Reader, type FileRef } from '../../telegram';
@@ -25,7 +25,7 @@ export const fileService = {
     // TODO: Add pgroonga search integration here
 
     return await db.query.files.findMany({
-      where: and(...conditions),
+      where: and(...conditions, ne(files.name, 'root')),
       orderBy: [desc(files.type), desc(files.updatedAt)],
       limit: 500,
     });
