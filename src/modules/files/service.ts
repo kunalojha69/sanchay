@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, sql, SQL, ne } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, sql, SQL, ne, like } from 'drizzle-orm';
 import { files, uploads, channels } from '../../db/schema';
 import { db } from '../../db';
 import { Reader, type FileRef } from '../../telegram';
@@ -13,13 +13,17 @@ import { newBotSelector } from '../../telegram/bot_selector';
 const pool = new ClientPool();
 
 export const fileService = {
-  async listfiles(userId: number, parentId?: string, query?: string) {
+  async listfiles(userId: number, parentId?: string, query?: string, typeFilter?: string) {
     const conditions: SQL[] = [eq(files.userId, userId), eq(files.status, 'active')];
 
     if (parentId) {
       conditions.push(eq(files.parentId, parentId));
     } else {
       conditions.push(isNull(files.parentId));
+    }
+
+    if (typeFilter) {
+      conditions.push(like(files.mimeType, `${typeFilter}/%`));
     }
 
     // TODO: Add pgroonga search integration here
@@ -333,18 +337,18 @@ export const fileService = {
       WITH RECURSIVE folder_tree AS (
         -- Base Case: Select the exact file or folder the user clicked delete on
         SELECT id 
-        FROM files 
+        FROM sanchay.files 
         WHERE id = ${fileId} AND user_id = ${userId}
         
         UNION ALL
         
         -- Recursive Step: Recursively find all children whose parent_id is in the tree
         SELECT f.id 
-        FROM files f
+        FROM sanchay.files f
         INNER JOIN folder_tree ft ON f.parent_id = ft.id
       )
-      UPDATE files
-      SET status = 'pending_deletion', updated_at = CURRENT_TIMESTAMP
+      UPDATE sanchay.files
+      SET status = 'trash', updated_at = CURRENT_TIMESTAMP
       WHERE id IN (SELECT id FROM folder_tree);
     `);
 
@@ -357,17 +361,17 @@ export const fileService = {
     await db.execute(sql`
       WITH RECURSIVE folder_tree AS (
         SELECT id 
-        FROM files 
+        FROM sanchay.files 
         WHERE id IN ${fileIds} AND user_id = ${userId}
         
         UNION ALL
         
         SELECT f.id 
-        FROM files f
+        FROM sanchay.files f
         INNER JOIN folder_tree ft ON f.parent_id = ft.id
       )
-      UPDATE files
-      SET status = 'pending_deletion', updated_at = CURRENT_TIMESTAMP
+      UPDATE sanchay.files
+      SET status = 'trash', updated_at = CURRENT_TIMESTAMP
       WHERE id IN (SELECT id FROM folder_tree);
     `);
 

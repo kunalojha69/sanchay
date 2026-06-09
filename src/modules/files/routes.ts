@@ -8,13 +8,14 @@ export const fileRoutes = new Elysia({ prefix: '/api/files' })
   .get(
     '/',
     async ({ user, query }) => {
-      return await fileService.listfiles(user!.userId, query.parentId, query.query);
+      return await fileService.listfiles(user!.userId, query.parentId, query.query, query.type);
     },
     {
       query: t.Object({
         parentId: t.Optional(t.String()),
         query: t.Optional(t.String()),
         sort: t.Optional(t.String()),
+        type: t.Optional(t.String()),
       }),
     },
   )
@@ -121,11 +122,12 @@ export const fileRoutes = new Elysia({ prefix: '/api/files' })
   )
   .delete(
     '/:id',
-    async ({ params, user }) => {
+    async ({ params, user, set }) => {
       try {
         return await fileService.deleteFile(user!.userId, params.id);
       } catch (error) {
         console.error(`[DELETE ROUTE ERROR]: ${error}`);
+        set.status = 500;
         return { status: 500, message: `Internal Server Error: ${error}` };
       }
     },
@@ -135,12 +137,13 @@ export const fileRoutes = new Elysia({ prefix: '/api/files' })
   )
   .post(
     '/delete',
-    async ({ user, body }) => {
+    async ({ user, body, set }) => {
       try {
         return await fileService.deleteFilesBulk(user!.userId, body.ids);
       } catch (error) {
         console.error(`[BULK DELETE ROUTE ERROR]: ${error}`);
-        return { status: 500, message: `Internal Server Error: ${error}` };
+        set.status = 500;
+        return { message: `Internal Server Error: ${error}` };
       }
     },
     {
@@ -149,11 +152,12 @@ export const fileRoutes = new Elysia({ prefix: '/api/files' })
   )
   .post(
     '/move',
-    async ({ user, body }) => {
+    async ({ user, body, set }) => {
       try {
         return await fileService.moveFilesBulk(user!.userId, body.ids, body.destinationParent);
       } catch (error) {
         console.error(`[BULK MOVE ROUTE ERROR]: ${error}`);
+        set.status = 500;
         return { status: 500, message: `Internal Server Error: ${error}` };
       }
     },
