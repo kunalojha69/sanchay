@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, sql, SQL, ne, like } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, sql, SQL, ne, like, sum, count } from 'drizzle-orm';
 import { files, uploads, channels } from '../../db/schema';
 import { db } from '../../db';
 import { Reader, type FileRef } from '../../telegram';
@@ -389,5 +389,26 @@ export const fileService = {
       .where(and(inArray(files.id, fileIds), eq(files.userId, userId)));
 
     return { success: true, message: 'Files moved successfully' };
+  },
+
+  async usageStats(userId: number) {
+    const conditions: SQL[] = [eq(files.userId, userId), eq(files.status, 'active')];
+
+    const stats = await db
+      .select({ totalSize: sum(files.size), totalFiles: count(files.id) })
+      .from(files)
+      .where(and(...conditions));
+
+    return stats[0];
+  },
+
+  async trash(userId: number) {
+    const trashFiles = await db.query.files.findMany({
+      where: and(eq(files.userId, userId), eq(files.status, 'trash')),
+      limit: 500,
+      orderBy: desc(files.updatedAt),
+    });
+
+    return trashFiles;
   },
 };

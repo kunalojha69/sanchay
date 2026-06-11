@@ -19,6 +19,24 @@ export const fileRoutes = new Elysia({ prefix: '/api/files' })
       }),
     },
   )
+  .get('/stats', async ({ user, set }) => {
+    try {
+      return await fileService.usageStats(user!.userId);
+    } catch (error) {
+      console.error('[STATS ERROR] error occured while getting stats', error);
+      set.status = 500;
+      return { message: `Internal Server Error ${error}` };
+    }
+  })
+  .get('/trash', async ({ user, set }) => {
+    try {
+      return await fileService.trash(user!.userId);
+    } catch (error) {
+      console.error(`[TRASH ERROR] error in getting trash ${error}`);
+      set.status = 500;
+      return { message: `Internal Server Error ${error}` };
+    }
+  })
 
   .get(
     '/:id',

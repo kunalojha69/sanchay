@@ -2,7 +2,6 @@ import { db } from '../../db';
 import { uploads, channels, bots, files } from '../../db/schema';
 import { eq, and, sql } from 'drizzle-orm';
 import { TelegramClient, Api } from 'telegram';
-// import { CustomFile } from 'telegram/client/uploads';
 import { ClientPool } from '../../telegram/client_pool';
 import { newBotSelector } from '../../telegram/bot_selector';
 import { PostgresSession } from '../../telegram/session/postgres';
