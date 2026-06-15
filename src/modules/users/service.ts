@@ -56,6 +56,7 @@ export const userService = {
       return newChannel;
     } finally {
       await client.disconnect();
+      await client.destroy();
     }
   },
 
@@ -104,6 +105,7 @@ export const userService = {
           .onConflictDoNothing(); // Ignore duplicates
 
         await botClient.disconnect();
+        await botClient.destroy();
 
         // 2. Add the verified Bot to all tracking Channels as an Admin
         for (const channelRec of userChannels) {
@@ -140,6 +142,7 @@ export const userService = {
       }
     } finally {
       await userClient.disconnect();
+      await userClient.destroy();
     }
   },
 
@@ -183,6 +186,7 @@ export const userService = {
       throw error;
     } finally {
       await client.disconnect();
+      await client.destroy();
     }
   },
 };

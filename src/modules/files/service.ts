@@ -15,6 +15,7 @@ const pool = new ClientPool();
 export const fileService = {
   async listfiles(userId: number, parentId?: string, query?: string, typeFilter?: string) {
     const conditions: SQL[] = [eq(files.userId, userId), eq(files.status, 'active')];
+    const searchTerm = query?.trim();
 
     if (parentId) {
       conditions.push(eq(files.parentId, parentId));
@@ -26,12 +27,21 @@ export const fileService = {
       conditions.push(like(files.mimeType, `${typeFilter}/%`));
     }
 
+    if (searchTerm) {
+      conditions.push(sql`sanchay.clean_name(${files.name}) &@ ${searchTerm}`);
+
+      return await db.query.files.findMany({
+        where: and(...conditions, ne(files.name, 'root')),
+        orderBy: [desc(files.type), desc(files.updatedAt)],
+        limit: 50,
+      });
+    }
     // TODO: Add pgroonga search integration here
 
     return await db.query.files.findMany({
       where: and(...conditions, ne(files.name, 'root')),
       orderBy: [desc(files.type), desc(files.updatedAt)],
-      limit: 500,
+      limit: 50,
     });
   },
 

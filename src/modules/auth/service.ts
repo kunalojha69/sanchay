@@ -56,7 +56,6 @@ export const authService = {
     }
 
     // 2. Fetch Authorizations from Telegram
-    let dateCreated = Math.floor(Date.now() / 1000);
     try {
       const client = new TelegramClient(
         new StringSession(payload.session),
@@ -67,10 +66,8 @@ export const authService = {
       await client.connect();
       const auths = await client.invoke(new Api.account.GetAuthorizations());
       const currentAuth = auths.authorizations.find((a) => a.current);
-      // if (currentAuth) {
-      //   dateCreated = currentAuth.dateCreated;
-      // }
       await client.disconnect();
+      await client.destroy();
     } catch (err) {
       console.warn('[AuthService] Failed to get explicit TG authorizations', err);
     }
@@ -184,6 +181,7 @@ export const authService = {
         await client.connect();
         await client.invoke(new Api.auth.LogOut());
         await client.disconnect();
+        await client.destroy();
       } catch (error) {
         console.warn('[AuthService] Telegram logout failed or already revoked:', error);
       }
@@ -230,6 +228,7 @@ export const authService = {
     attempt.tempSession = client.session.save() as unknown as string;
 
     await client.disconnect();
+    await client.destroy();
     await redisClient.set(`auth_attempt:${attemptId}`, JSON.stringify(attempt), 'EX', 600);
   },
 
@@ -279,6 +278,7 @@ export const authService = {
       }
     } finally {
       await client.disconnect();
+      await client.destroy();
       await redisClient.set(`auth_attempt:${attemptId}`, JSON.stringify(attempt), 'EX', 600);
     }
   },
@@ -321,10 +321,16 @@ export const authService = {
         session: client.session.save() as unknown as string,
       };
     } catch (error: any) {
-      attempt.state = 'failed';
+      if (error && error.message && error.message.includes('PASSWORD_HASH_INVALID')) {
+        // Optionally log the retry attempt
+      } else {
+        // Only fail permanently on other critical errors
+        attempt.state = 'failed';
+      }
       throw error;
     } finally {
       await client.disconnect();
+      await client.destroy();
       await redisClient.set(`auth_attempt:${attemptId}`, JSON.stringify(attempt), 'EX', 600);
     }
   },
