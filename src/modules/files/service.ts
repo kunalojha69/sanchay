@@ -36,8 +36,6 @@ export const fileService = {
         limit: 50,
       });
     }
-    // TODO: Add pgroonga search integration here
-
     return await db.query.files.findMany({
       where: and(...conditions, ne(files.name, 'root')),
       orderBy: [desc(files.type), desc(files.updatedAt)],
@@ -324,11 +322,12 @@ export const fileService = {
   async updateFile(
     userId: number,
     fileId: string,
-    updates: { name?: string; parentId?: string | null },
+    updates: { name?: string; parentId?: string | null; status?: string },
   ) {
     const updateData: any = { updatedAt: new Date().toISOString() };
     if (updates.name !== undefined) updateData.name = updates.name;
     if (updates.parentId !== undefined) updateData.parentId = updates.parentId;
+    if (updates.status !== undefined) updateData.status = updates.status;
 
     const [updatedFile] = await db
       .update(files)
@@ -420,5 +419,25 @@ export const fileService = {
     });
 
     return trashFiles;
+  },
+
+  async copyFile(userId: number, fileId: string, parentId: string) {
+    const [orgFile] = await db
+      .select()
+      .from(files)
+      .where(and(eq(files.userId, userId), eq(files.id, fileId)));
+
+    if (!orgFile) throw new Error('FILE_NOT_FOUND');
+
+    const { id, createdAt, updatedAt, ...fileData } = orgFile;
+
+    const [copiedFile] = await db
+      .insert(files)
+      .values({ ...fileData, parentId: parentId, name: `${orgFile.name} (copy)` })
+      .returning();
+
+    if (!copiedFile) throw new Error('FILE_NOT_FOUND');
+
+    return copiedFile;
   },
 };

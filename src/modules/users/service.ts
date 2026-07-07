@@ -1,6 +1,6 @@
 import { db } from '../../db';
 import { channels, bots } from '../../db/schema';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { TelegramClient, Api } from 'telegram';
 import { PostgresSession } from '../../telegram/session/postgres';
 import { KVSession } from '../../telegram/session/kv';
@@ -58,6 +58,28 @@ export const userService = {
       await client.disconnect();
       await client.destroy();
     }
+  },
+
+  async updateChannel(userId: number, channelId: number) {
+    await db.transaction(async (tx) => {
+      await tx
+        .update(channels)
+        .set({ selected: false })
+        .where(and(eq(channels.userId, userId), eq(channels.selected, true)));
+
+      console.log(`Updating default channel to ${channelId}`);
+      const [updateChannel] = await tx
+        .update(channels)
+        .set({ selected: true })
+        .where(and(eq(channels.userId, userId), eq(channels.channelId, channelId)))
+        .returning();
+
+      if (!updateChannel) {
+        throw new Error('CHANNEL_NOT_FOUND');
+      }
+
+      return updateChannel;
+    });
   },
 
   // --- BOTS ---

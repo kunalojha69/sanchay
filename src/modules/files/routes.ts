@@ -1,4 +1,4 @@
-import { Elysia, t } from 'elysia';
+import { Elysia, status, t } from 'elysia';
 import { requireAuth } from '../auth/middleware';
 import { fileService } from './service';
 
@@ -121,6 +121,24 @@ export const fileRoutes = new Elysia({ prefix: '/api/files' })
       }),
     },
   )
+  .post(
+    '/:id/copy',
+    async ({ params, body, user, set }) => {
+      try {
+        return await fileService.copyFile(user!.userId, params.id, body.parentId);
+      } catch (error: any) {
+        set.status = 500;
+        console.error(`Error in Copying File:`, error);
+        return { message: `Internal Server Error: ${error.message}` };
+      }
+    },
+    {
+      body: t.Object({
+        parentId: t.String(),
+      }),
+      params: t.Object({ id: t.String() }),
+    },
+  )
   .patch(
     '/:id',
     async ({ params, body, user }) => {
@@ -135,6 +153,7 @@ export const fileRoutes = new Elysia({ prefix: '/api/files' })
       body: t.Object({
         name: t.Optional(t.String()),
         parentId: t.Optional(t.Union([t.String(), t.Null()])),
+        status: t.Optional(t.String()),
       }),
     },
   )

@@ -40,6 +40,23 @@ export const userRoutes = new Elysia({ prefix: '/api/users' })
       }),
     },
   )
+  .patch(
+    '/channels',
+    async ({ user, body, set }) => {
+      try {
+        return await userService.updateChannel(user!.userId, body.channelId);
+      } catch (error: any) {
+        set.status = 500;
+        console.error('Error in [CHANNELS]:', error);
+        return { message: error.message };
+      }
+    },
+    {
+      body: t.Object({
+        channelId: t.Number(),
+      }),
+    },
+  )
   .get('/me', async ({ user }) => {
     try {
       return await userService.me(user!.userId);
