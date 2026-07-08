@@ -42,6 +42,7 @@ const app = new Elysia()
   .get('/api/ping', () => {
     return { status: 'ok', timestamp: new Date().toISOString() };
   })
+
   .listen(process.env.PORT || 8080);
 
 console.log(`Sanchay backend is running at http://${app.server?.hostname}:${app.server?.port}`);
