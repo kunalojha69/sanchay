@@ -24,7 +24,6 @@ export class Cipher {
     this.dataKey = new Uint8Array(key.buffer, key.byteOffset, 32);
   }
 
-  // Corresponds to Go's calculateUnderlying
   static calculateUnderlying(
     offset: number,
     limit: number,

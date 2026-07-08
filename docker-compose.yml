@@ -7,7 +7,7 @@ services:
       - '5432:5432'
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: 1699 # Make sure this matches your .env!
+      POSTGRES_PASSWORD: 1699 # Make sure this matches .env!
       POSTGRES_DB: sanchay
     volumes:
       - sanchaya_pgdata:/var/lib/postgresql/data
