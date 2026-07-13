@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "docker compose up -d && bun --watch src/index.ts",
     "start": "bun src/index.ts",
+    "build": "bun build src/index.ts --outdir dist --target bun",
     "format": "prettier --write \"src/**/*.ts\"",
     "lint": "eslint \"src/**/*.ts\" --fix",
     "db:generate": "drizzle-kit generate",

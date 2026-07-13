@@ -11,8 +11,17 @@ if (!process.env.TG_API_ID || !process.env.TG_API_HASH) {
   process.exit(1); // Kill the server immediately
 }
 
+const corsOrigins = process.env.CORS_ORIGINS
+  ? process.env.CORS_ORIGINS.split(',').map((s) => s.trim())
+  : ['http://localhost:5173', 'http://localhost:3000'];
+
 const app = new Elysia()
-  .use(cors())
+  .use(
+    cors({
+      origin: corsOrigins,
+      credentials: true,
+    }),
+  )
   .use(
     swagger({
       path: '/swagger',
