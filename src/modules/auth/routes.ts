@@ -3,7 +3,7 @@ import { authService } from './service';
 import { authMiddleware, requireAuth } from './middleware';
 
 const JWT_SESSION_TIME = 86400 * 30; // 30 days
-const ALLOWED_USERS: string[] | undefined = process.env.ALLOWED_USERS;
+const ALLOWED_USERS: string[] | undefined = process.env.ALLOWED_USERS?.trim().split(',');
 
 export const authRoutes = new Elysia({ prefix: '/api/auth' })
   .use(authMiddleware)

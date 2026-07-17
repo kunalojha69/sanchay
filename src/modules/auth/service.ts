@@ -35,7 +35,6 @@ export interface AuthAttemptData {
 }
 
 export const authService = {
-  // Helper to standardise hashing matching Go's implementation
   hashToken(token: string): string {
     return createHash('sha256').update(token).digest('hex');
   },
@@ -48,10 +47,10 @@ export const authService = {
       userName: string;
       isPremium: boolean;
     },
-    allowedUsers: string[],
+    allowedUsers?: string[],
   ) {
     // 1. Check Allowlist
-    if (allowedUsers.length > 0 && !allowedUsers.includes(payload.userName)) {
+    if (allowedUsers?.length > 0 && !allowedUsers?.includes(payload.userName)) {
       throw new Error('USER_NOT_ALLOWED');
     }
 
@@ -130,6 +129,7 @@ export const authService = {
       .onConflictDoUpdate({
         target: sessions.userId,
         set: {
+          id: sessionId,
           session: payload.session,
           refreshTokenHash: refreshTokenHash,
           userId: internalUserId,
